@@ -28,12 +28,16 @@ The wire protocol is [`../docs/PROTOCOL.md`](../docs/PROTOCOL.md).
 | `notification` | In-page toast; system notification when the tab is hidden or `system: true`. Event `notification_action`. |
 | `set_theme` | HA tabs only (`settheme`, like Browser Mod). |
 | `console`, `javascript` | Page console; JavaScript only when enabled in the options (see below). |
+| `screen_on` / `screen_off` | Screen light (Browser Mod's `light` "screen"): `brightness` 1–255 dims every tab of every normal window with a black layer of opacity `(255 − brightness) / 255 × 0.95`; off is a full blackout that blocks clicks and keys. Tabs that load later get the same layer. While off, a click or key press fires event `screen_wake_request`; HA decides whether to wake. Persisted and re-applied on startup. The browser's own UI (tab strip, address bar) can't be covered; use `kiosk`. |
+| `screensaver_config` | `timeout` (0 = off, 10–86400 s) and `wake_on_input`: after `timeout` seconds without input in any tab the screen blacks out (`screensaver_active`). Input then restores the previous screen state if `wake_on_input`, else fires `screen_wake_request`. HA's `screen_on` always ends it. One timer in the background, backed by an alarm. |
+| `webcam_config` / `webcam_snapshot` | Webcam camera, only when enabled in the options (see Webcam). `webcam_config {interval, enabled}`: while enabled, a JPEG frame goes to HA (`browser_control/frame`) every `interval` seconds (1–60, default 5). `webcam_snapshot` returns `{image, mime}` from the running camera (`webcam_off` otherwise). |
 | `open_tab`, `close_tab`, `switch_tab`, `reload_tab`, `go_back`, `go_forward`, `duplicate_tab`, `pin_tab`, `mute_tab`, `zoom`, `window`, `screenshot`, `list_tabs`, `scroll`, `media`, `fullscreen_element`, `kiosk` | Tab, window and page control (§4 of the protocol). |
 
 Reported state: Browser Mod's `path`, `visibility`, `userAgent`, `currentUser`, `fullyKiosk`
 (always false), `width`, `height`, `battery_level`/`charging` (Chromium), `darkMode`, `activity`
 (15 s cooldown), plus `url`, `title`, `tabs`, `windows`, `idle_state`, `audible`, `muted`, `zoom`,
-`window_state` and `media`. Updates are coalesced to at most four per second and carry only the
+`window_state` and `media`, and (v0.2) `screen_on`, `screen_brightness`, `screensaver_active` and
+`webcam_on`. Updates are coalesced to at most four per second and carry only the
 keys that changed.
 
 ### JavaScript from Home Assistant
@@ -46,6 +50,21 @@ code runs in the page's main world:
 - Otherwise (and in Firefox): a `<script>` element is injected; pages whose CSP forbids inline
   scripts refuse it and the command fails with `csp_blocked`.
 
+### Webcam
+
+Off by default. Turning on *Allow Home Assistant to use this computer's camera* in the options
+asks the browser for camera access from the options page (an extension page, so the prompt is
+for the extension, not a website). Only after that, and only while the permission stays granted,
+does the extension report the `webcam` capability, so Home Assistant creates the Webcam camera and
+switch. The camera itself is opened only while HA's *Webcam* switch is on:
+
+- **Chromium:** in the extension's offscreen document (reason `USER_MEDIA`, the same document
+  that reads the battery), because service workers cannot use `getUserMedia`.
+- **Firefox:** in the background page, which can.
+
+Turning the switch off, unticking the option or revoking the permission stops every camera track,
+so the browser's camera-in-use indicator goes away.
+
 ## Privacy
 
 - The extension talks only to the Home Assistant address you configure. No analytics, no other
@@ -55,6 +74,13 @@ code runs in the page's main world:
   switch off the `tabs` list only carries ids, positions and flags.
 - Stored in `storage.local`: settings, the long-lived token or the OAuth refresh/access token.
   Tokens never reach pages, content scripts or `localStorage`.
+- **Webcam (off by default):** while you have enabled it *and* HA's Webcam switch is on, the
+  camera runs and a JPEG frame (at most 1280×720, quality 0.7) goes to your Home Assistant every
+  few seconds and on request. Anyone who can see that camera entity in HA, or who can turn the
+  switch on (HA users and automations), can see through this camera. Frames are never stored by
+  the extension. The browser shows its camera-in-use indicator while it runs.
+- Screen state, screensaver settings and HA's last webcam switch/interval are kept in
+  `storage.local` so they survive a restart.
 - Content scripts read the page's visibility, viewport size, colour scheme, media element state
   and whether there was pointer/keyboard input (not what was typed or where).
 
@@ -67,16 +93,20 @@ code runs in the page's main world:
 | `scripting` | HA-frontend actions in the page's main world (in-app navigation, more-info, theme, Lovelace cards) and the `javascript` fallback. |
 | `notifications` | System notifications for `notification` when the tab is hidden. |
 | `idle` | `idle_state` (active / idle / locked, 60 s threshold). |
-| `alarms` | A one-minute watchdog that reconnects if the background was stopped. |
+| `alarms` | A one-minute watchdog that reconnects if the background was stopped, and the screensaver deadline (so a stopped worker still starts it). |
 | `identity` | *Sign in with Home Assistant* (`launchWebAuthFlow`). |
-| `offscreen` (Chromium) | A hidden document that reads the Battery API, which service workers cannot. |
+| `offscreen` (Chromium) | A hidden document that reads the Battery API and, only when you enabled the webcam, opens the camera (reasons `BATTERY_STATUS`, `USER_MEDIA`); service workers can do neither. |
+| camera (runtime prompt, not a manifest permission) | Asked only when you enable the webcam in the options; the browser remembers it for the extension. Revoke it in the browser's site settings for the extension. |
 | `userScripts` (Chromium) | `javascript` on CSP-strict pages, only after you allow user scripts. |
-| content script on `<all_urls>` | Popups, toasts, viewport/visibility/media/activity reporting on every page — the point of the extension. Top frame only. |
+| content script on `<all_urls>` | Popups, toasts, the screen dimmer/blackout, viewport/visibility/media/activity reporting on every page — the point of the extension. Top frame only. |
 | optional host permissions (`<all_urls>`) | Nothing is granted at install. Saving the HA URL asks for that origin only (OAuth token exchange, HA-tab actions). *Grant access to all sites* (or enabling JavaScript without an allowlist) asks for all sites, needed for `screenshot` and the JavaScript fallback. |
 
 ## Differences from Browser Mod
 
-No webcam camera, no Fully Kiosk APIs, no frontend panel/settings sync, no screensaver.
+No Fully Kiosk APIs, no frontend panel/settings sync. The screen light and screensaver cover web
+pages only, not the browser's own UI or its internal pages (`chrome://`, `about:`, extension
+stores), where content scripts can't run. The webcam must be enabled in the extension's options
+first, and only sends JPEG snapshots (no stream).
 `sequence`/`delay` and all `*_action` fields run in Home Assistant. Firefox has no Battery API, so
 no battery entities there.
 
