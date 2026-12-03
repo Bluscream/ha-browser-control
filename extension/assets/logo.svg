@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>HA Browser Control: a browser window with a house</title>
+  <rect x="4" y="8" width="56" height="48" rx="7" fill="#03a9f4"/>
+  <rect x="4" y="8" width="56" height="11" rx="7" fill="#0288d1"/>
+  <rect x="4" y="14" width="56" height="5" fill="#0288d1"/>
+  <circle cx="11" cy="13.5" r="2" fill="#e1f5fe"/>
+  <circle cx="17" cy="13.5" r="2" fill="#e1f5fe"/>
+  <circle cx="23" cy="13.5" r="2" fill="#e1f5fe"/>
+  <path d="M32 24 L47 37 H43 V50 H21 V37 H17 Z" fill="#ffffff"/>
+  <rect x="28.5" y="40" width="7" height="10" rx="1" fill="#03a9f4"/>
+</svg>
