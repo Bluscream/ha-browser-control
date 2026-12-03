@@ -1,0 +1,212 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Browser Control einrichten. Browser erscheinen, sobald die Erweiterung verbunden ist."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Es kann nur eine Instanz von Browser Control hinzugefügt werden."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "register_browser_mod_services": "Browser-Mod-Dienste registrieren",
+          "activity_cooldown": "Aktivitäts-Abklingzeit"
+        },
+        "data_description": {
+          "register_browser_mod_services": "Alle Browser-Mod-Dienste zusätzlich unter der Domain browser_mod registrieren. Wird verweigert, solange Browser Mod geladen ist.",
+          "activity_cooldown": "Sekunden, die der Aktivitätssensor nach der letzten Eingabe eingeschaltet bleibt."
+        }
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "popup_button": "Popup-Schaltfläche gedrückt",
+      "popup_dismissed": "Popup geschlossen",
+      "popup_timeout": "Popup-Zeit abgelaufen",
+      "notification_action": "Benachrichtigungsaktion geklickt",
+      "activity": "Benutzeraktivität"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "browser_id": {
+        "name": "Browser-ID"
+      },
+      "path": {
+        "name": "Browser-Pfad"
+      },
+      "visibility": {
+        "name": "Browser-Sichtbarkeit"
+      },
+      "user_agent": {
+        "name": "Browser-userAgent"
+      },
+      "current_user": {
+        "name": "Browser-Benutzer"
+      },
+      "width": {
+        "name": "Browser-Breite"
+      },
+      "height": {
+        "name": "Browser-Höhe"
+      },
+      "battery_level": {
+        "name": "Browser-Akku"
+      },
+      "url": {
+        "name": "URL des aktiven Tabs"
+      },
+      "title": {
+        "name": "Titel des aktiven Tabs"
+      },
+      "tabs": {
+        "name": "Anzahl Tabs"
+      },
+      "windows": {
+        "name": "Anzahl Fenster"
+      },
+      "idle_state": {
+        "name": "Leerlaufstatus",
+        "state": {
+          "active": "Aktiv",
+          "idle": "Leerlauf",
+          "locked": "Gesperrt"
+        }
+      }
+    },
+    "binary_sensor": {
+      "fully_kiosk": {
+        "name": "Browser-FullyKiosk"
+      },
+      "charging": {
+        "name": "Browser lädt"
+      },
+      "dark_mode": {
+        "name": "Browser-Dunkelmodus"
+      },
+      "activity": {
+        "name": "Browser-Aktivität"
+      },
+      "audible": {
+        "name": "Spielt Audio"
+      }
+    },
+    "select": {
+      "active_tab": {
+        "name": "Aktiver Tab"
+      },
+      "window_state": {
+        "name": "Fensterzustand",
+        "state": {
+          "normal": "Normal",
+          "minimized": "Minimiert",
+          "maximized": "Maximiert",
+          "fullscreen": "Vollbild"
+        }
+      }
+    },
+    "switch": {
+      "muted": {
+        "name": "Stummgeschaltet"
+      }
+    },
+    "number": {
+      "zoom": {
+        "name": "Zoom"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Neu laden"
+      },
+      "back": {
+        "name": "Zurück"
+      },
+      "forward": {
+        "name": "Vorwärts"
+      },
+      "new_tab": {
+        "name": "Neuer Tab"
+      },
+      "close_tab": {
+        "name": "Tab schließen"
+      },
+      "next_tab": {
+        "name": "Nächster Tab"
+      },
+      "previous_tab": {
+        "name": "Vorheriger Tab"
+      },
+      "take_screenshot": {
+        "name": "Screenshot aufnehmen"
+      }
+    },
+    "text": {
+      "navigate": {
+        "name": "Navigieren"
+      }
+    },
+    "camera": {
+      "screenshot": {
+        "name": "Screenshot"
+      }
+    },
+    "media_player": {
+      "media": {
+        "name": "Browser-Player"
+      }
+    }
+  },
+  "exceptions": {
+    "not_connected": {
+      "message": "Browser {browser_id} ist nicht verbunden."
+    },
+    "command_timeout": {
+      "message": "Browser {browser_id} hat {command} nicht rechtzeitig beantwortet."
+    },
+    "command_failed": {
+      "message": "Browser {browser_id} meldet einen Fehler: {error}"
+    },
+    "invalid_screenshot": {
+      "message": "{browser}: Der Screenshot ist kein gültiges Base64."
+    },
+    "invalid_action": {
+      "message": "Ungültige Aktion: {error}"
+    },
+    "not_loaded": {
+      "message": "Browser Control ist nicht eingerichtet."
+    },
+    "unknown_browser": {
+      "message": "Unbekannter Browser: {browser_id}"
+    },
+    "unsupported": {
+      "message": "{browser}: nicht unterstützt ({command})"
+    },
+    "single_target_required": {
+      "message": "{command} liefert nur bei genau einem Browser eine Antwort ({count} ausgewählt)."
+    },
+    "invalid_browser_id": {
+      "message": "Ungültige Browser-ID {browser_id}: 1-64 Zeichen a-z, 0-9 und _."
+    },
+    "browser_id_in_use": {
+      "message": "Browser-ID {browser_id} wird bereits verwendet."
+    },
+    "nothing_to_deregister": {
+      "message": "Keine Browser zum Ein- oder Ausschließen."
+    },
+    "unknown_tab": {
+      "message": "Unbekannter Tab: {tab}"
+    }
+  },
+  "issues": {
+    "browser_mod_conflict": {
+      "title": "Browser-Mod-Dienste nicht registriert",
+      "description": "Die Option zum Registrieren der Browser-Mod-Dienste ist aktiv, aber die Browser-Mod-Integration ist geladen. Browser Control hat die browser_mod-Dienste nicht registriert. Entferne Browser Mod oder deaktiviere die Option."
+    }
+  }
+}
