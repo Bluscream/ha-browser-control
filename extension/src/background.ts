@@ -129,6 +129,10 @@ async function connect(): Promise<void> {
     open: async () => wrap(await createConnection({ auth, setupRetry: -1 })),
     identity: () => identity,
     onCommand: (command) => {
+      if (command.command === "change_browser_id") {
+        adoptBrowserId(command.data.browser_id);
+        return;
+      }
       runner.enqueue(command).catch((error: unknown) => {
         log.error("command queue failed", errorText(error));
       });
@@ -149,6 +153,22 @@ async function connect(): Promise<void> {
     if (error === ERR_INVALID_AUTH) setStatus("auth_invalid", "Home Assistant rejected the token; sign in again");
     else setStatus("error", errorText(error));
   }
+}
+
+/** HA already moved device and entities to `next` (its change_browser_id service); store it and reconnect. */
+function adoptBrowserId(next: unknown): void {
+  if (typeof next !== "string" || !isValidBrowserId(next)) {
+    log.warn("ignoring change_browser_id with an invalid id");
+    return;
+  }
+  store
+    .update({ browserId: next })
+    .then(() => {
+      reconnectSoon();
+    })
+    .catch((error: unknown) => {
+      log.error("could not store the new browser_id", errorText(error));
+    });
 }
 
 const reconnectSoon = debounce(500, () => {

@@ -251,19 +251,20 @@ export class CommandDispatcher {
   }
 
   private async openTab(data: JsonObject): Promise<CommandResult> {
-    const url = str(data, "url");
-    if (url === undefined || url === "") throw invalid("url is required");
+    // no url (HA's "New tab" button) opens the browser's own new-tab page
+    const given = str(data, "url");
+    const url = given === "" ? undefined : given;
     const active = bool(data, "active") ?? true;
     const where = data.window;
     if (where === "new" || bool(data, "incognito") === true) {
-      const created = await this.platform.createWindow({ url, focused: active, ...(bool(data, "incognito") === true ? { incognito: true } : {}) });
+      const created = await this.platform.createWindow({ ...(url === undefined ? {} : { url }), focused: active, ...(bool(data, "incognito") === true ? { incognito: true } : {}) });
       const id = created.tabs?.[0]?.id;
       return id === undefined ? {} : { tab_id: id };
     }
     const windowId = typeof where === "number" ? where : undefined;
     const pinned = bool(data, "pinned");
     const tab = await this.platform.createTab({
-      url,
+      ...(url === undefined ? {} : { url }),
       active,
       ...(windowId === undefined ? {} : { windowId }),
       ...(pinned === undefined ? {} : { pinned }),

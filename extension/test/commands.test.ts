@@ -1,5 +1,5 @@
 import { fakeBrowser } from "@webext-core/fake-browser";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CommandDispatcher } from "../src/lib/commands.js";
 import { CommandError, type JsonObject } from "../src/lib/protocol.js";
 import { HA_URL, setup, type FakeSetup } from "./fakes.js";
@@ -133,6 +133,14 @@ describe("tab and window extras", () => {
     expect(env.platform.createWindow).toHaveBeenCalledWith({ url: "https://example.net/", focused: true });
     await run("open_tab", { url: "https://example.net/", incognito: true });
     expect(env.platform.createWindow).toHaveBeenLastCalledWith({ url: "https://example.net/", focused: true, incognito: true });
+  });
+
+  it("open_tab: without url opens the browser's new-tab page (HA's New tab button)", async () => {
+    const createTab = vi.spyOn(env.platform, "createTab");
+    await run("open_tab", {});
+    expect(createTab).toHaveBeenLastCalledWith({ active: true });
+    await run("open_tab", { url: "", window: "new" });
+    expect(env.platform.createWindow).toHaveBeenLastCalledWith({ focused: true });
   });
 
   it("close_tab: the target tab, or every tab matching the glob", async () => {

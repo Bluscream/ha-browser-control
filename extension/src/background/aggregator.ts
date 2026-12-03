@@ -139,7 +139,7 @@ export class StateAggregator {
     }
     if (active?.id !== undefined) {
       try {
-        update.zoom = Math.round((await browser.tabs.getZoom(active.id)) * 100);
+        update.zoom = Math.round((await browser.tabs.getZoom(active.id)) * 100) / 100;
       } catch (error) {
         log.debug("getZoom failed", errorText(error));
       }
