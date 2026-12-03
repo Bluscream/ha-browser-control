@@ -1,0 +1,14 @@
+{
+  "domain": "browser_control",
+  "name": "Browser Control",
+  "codeowners": ["@Bluscream"],
+  "config_flow": true,
+  "dependencies": ["websocket_api", "http"],
+  "documentation": "https://github.com/Bluscream/ha-browser-control",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/Bluscream/ha-browser-control/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
