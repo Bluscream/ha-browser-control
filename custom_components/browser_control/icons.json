@@ -1,0 +1,99 @@
+{
+  "entity": {
+    "sensor": {
+      "browser_id": {
+        "default": "mdi:server"
+      },
+      "path": {
+        "default": "mdi:web"
+      },
+      "user_agent": {
+        "default": "mdi:account-details"
+      },
+      "current_user": {
+        "default": "mdi:account"
+      },
+      "width": {
+        "default": "mdi:arrow-left-right"
+      },
+      "height": {
+        "default": "mdi:arrow-up-down"
+      },
+      "url": {
+        "default": "mdi:link"
+      },
+      "title": {
+        "default": "mdi:format-title"
+      },
+      "tabs": {
+        "default": "mdi:tab"
+      },
+      "windows": {
+        "default": "mdi:dock-window"
+      },
+      "idle_state": {
+        "default": "mdi:sleep"
+      }
+    },
+    "binary_sensor": {
+      "fully_kiosk": {
+        "default": "mdi:alpha-f"
+      },
+      "dark_mode": {
+        "default": "mdi:theme-light-dark"
+      }
+    },
+    "select": {
+      "active_tab": {
+        "default": "mdi:tab"
+      },
+      "window_state": {
+        "default": "mdi:window-maximize"
+      }
+    },
+    "switch": {
+      "muted": {
+        "default": "mdi:volume-high",
+        "state": {
+          "on": "mdi:volume-off"
+        }
+      }
+    },
+    "number": {
+      "zoom": {
+        "default": "mdi:magnify"
+      }
+    },
+    "button": {
+      "refresh": {
+        "default": "mdi:refresh"
+      },
+      "back": {
+        "default": "mdi:arrow-left"
+      },
+      "forward": {
+        "default": "mdi:arrow-right"
+      },
+      "new_tab": {
+        "default": "mdi:tab-plus"
+      },
+      "close_tab": {
+        "default": "mdi:tab-remove"
+      },
+      "next_tab": {
+        "default": "mdi:chevron-right"
+      },
+      "previous_tab": {
+        "default": "mdi:chevron-left"
+      },
+      "take_screenshot": {
+        "default": "mdi:camera"
+      }
+    },
+    "text": {
+      "navigate": {
+        "default": "mdi:compass"
+      }
+    }
+  }
+}
