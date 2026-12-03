@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from homeassistant.components import automation
 from homeassistant.components.device_automation import DeviceAutomationType
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.setup import async_setup_component
@@ -142,9 +141,9 @@ async def test_device_triggers(
     calls = async_mock_service(hass, "test", "record")
     assert await async_setup_component(
         hass,
-        automation.DOMAIN,
+        "automation",
         {
-            automation.DOMAIN: {
+            "automation": {
                 "trigger": {
                     "platform": "device",
                     "domain": DOMAIN,

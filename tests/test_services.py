@@ -295,7 +295,7 @@ async def test_notification_action(
     """notification_action runs the stored action (by command_id or latest)."""
     browser = await connect_browser()
     calls = async_mock_service(hass, "test", "record")
-    data = {
+    data: dict[str, object] = {
         "message": "m",
         "action_text": "Go",
         "action": {"action": "test.record"},
