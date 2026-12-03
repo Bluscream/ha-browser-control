@@ -64,6 +64,19 @@
       allowlist. It is never requested unless you press this button or enable JavaScript.</p>
     <p id="features-result" role="alert"></p>
   </fieldset>
+
+  <h2>Webcam</h2>
+  <fieldset>
+    <label class="check"><input id="webcam" type="checkbox">
+      <span><strong>Allow Home Assistant to use this computer's camera</strong> (the Webcam camera
+        entity). Turning this on asks the browser for camera access once.</span></label>
+    <p class="note">Off by default. When on, Home Assistant's <em>Webcam</em> switch decides when the
+      camera runs; while it runs, JPEG frames (at most 1280×720) go to your Home Assistant every few
+      seconds and the browser shows its camera-in-use indicator. Frames are never stored by the
+      extension. Turning this off, or the switch in Home Assistant, releases the camera at once.
+      To revoke the permission itself, use the browser's site settings for this extension.</p>
+    <p id="webcam-result" role="alert"></p>
+  </fieldset>
   <script src="options.js"></script>
 </body>
 </html>

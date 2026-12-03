@@ -5,7 +5,9 @@ import { haMoreInfo, haNavigate, haRenderCard, haSetTheme } from "./main-world.j
 import type { PageCommand, PageCommandName } from "./messages.js";
 import type { DispatchContext, Platform } from "./platform.js";
 import { bool, CommandError, isJsonObject, num, str, strList, type JsonObject } from "./protocol.js";
+import { validScreensaverTimeout } from "./screen.js";
 import { haOrigin } from "./settings.js";
+import { MAX_INTERVAL_S, MIN_INTERVAL_S } from "./webcam.js";
 import { isHaTab, neighbourTab, resolveTargetTab, tabMatches, toTabInfo, urlMatches, type TabLike } from "./tabs.js";
 
 export type CommandResult = JsonObject | undefined;
@@ -32,7 +34,7 @@ export class CommandDispatcher {
   private readonly handlers: Record<string, Handler>;
 
   constructor(private readonly platform: Platform, private readonly context: DispatchContext) {
-    this.handlers = { ...this.browserModHandlers(), ...this.tabHandlers(), ...this.pageHandlers() };
+    this.handlers = { ...this.browserModHandlers(), ...this.tabHandlers(), ...this.pageHandlers(), ...this.deviceHandlers() };
   }
 
   supports(command: string): boolean {
@@ -312,6 +314,37 @@ export class CommandDispatcher {
         return this.page(await this.target(data), "media", data);
       },
       fullscreen_element: async (data) => this.page(await this.target(data), "fullscreen_element", data),
+    };
+  }
+
+  // ---- §8 screen, screensaver, webcam ------------------------------------------------------
+
+  private deviceHandlers(): Record<string, Handler> {
+    const { screen, webcam } = this.context;
+    return {
+      screen_on: async (data) => {
+        const brightness = num(data, "brightness");
+        if (brightness !== undefined && (brightness < 1 || brightness > 255)) throw invalid("brightness must be 1–255");
+        await screen.screenOn(brightness);
+        return undefined;
+      },
+      screen_off: async () => {
+        await screen.screenOff();
+        return undefined;
+      },
+      screensaver_config: async (data) => {
+        const timeout = num(data, "timeout");
+        if (timeout === undefined || !validScreensaverTimeout(timeout)) throw invalid("timeout must be 0 or 10–86400");
+        await screen.configureScreensaver(timeout, bool(data, "wake_on_input") ?? true);
+        return undefined;
+      },
+      webcam_config: async (data) => {
+        const interval = num(data, "interval");
+        if (interval !== undefined && (interval < MIN_INTERVAL_S || interval > MAX_INTERVAL_S)) throw invalid("interval must be 1–60");
+        await webcam.configure(interval, bool(data, "enabled"));
+        return undefined;
+      },
+      webcam_snapshot: async () => ({ ...(await webcam.snapshot()) }),
     };
   }
 }

@@ -229,3 +229,44 @@ describe("tab and window extras", () => {
     expect(await failure("fly")).toBe("unsupported_command");
   });
 });
+
+describe("§8 screen, screensaver and webcam commands", () => {
+  it("screen_on / screen_off reach the screen controller", async () => {
+    await run("screen_on", { brightness: 128 });
+    await run("screen_on");
+    await run("screen_off");
+    expect(env.context.screen.screenOn.mock.calls).toEqual([[128], [undefined]]);
+    expect(env.context.screen.screenOff).toHaveBeenCalledTimes(1);
+  });
+
+  it("screen_on rejects a brightness outside 1–255", async () => {
+    expect(await failure("screen_on", { brightness: 0 })).toBe("invalid_format");
+    expect(await failure("screen_on", { brightness: 256 })).toBe("invalid_format");
+    expect(env.context.screen.screenOn).not.toHaveBeenCalled();
+  });
+
+  it("screensaver_config validates the timeout; wake_on_input defaults to true", async () => {
+    await run("screensaver_config", { timeout: 60 });
+    await run("screensaver_config", { timeout: 0, wake_on_input: false });
+    expect(env.context.screen.configureScreensaver.mock.calls).toEqual([[60, true], [0, false]]);
+    expect(await failure("screensaver_config", { timeout: 5 })).toBe("invalid_format");
+    expect(await failure("screensaver_config", {})).toBe("invalid_format");
+  });
+
+  it("webcam_config passes interval and switch; interval must be 1–60", async () => {
+    await run("webcam_config", { interval: 5, enabled: true });
+    await run("webcam_config", { enabled: false });
+    expect(env.context.webcam.configure.mock.calls).toEqual([[5, true], [undefined, false]]);
+    expect(await failure("webcam_config", { interval: 0 })).toBe("invalid_format");
+    expect(await failure("webcam_config", { interval: 61 })).toBe("invalid_format");
+  });
+
+  it("webcam_snapshot returns {image, mime}", async () => {
+    expect(await run("webcam_snapshot")).toEqual({ image: "SU1H", mime: "image/jpeg" });
+  });
+
+  it("webcam_snapshot surfaces the controller's error code", async () => {
+    env.context.webcam.snapshot.mockRejectedValueOnce(new CommandError("webcam_off"));
+    expect(await failure("webcam_snapshot")).toBe("webcam_off");
+  });
+});

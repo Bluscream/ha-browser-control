@@ -8,8 +8,8 @@ export type ResultSender = (
   outcome: { success: true; result?: JsonObject } | { success: false; error: string },
 ) => Promise<void>;
 
-/** Commands whose result HA needs even without `want_result` (screenshot feeds the camera). */
-const ALWAYS_ANSWER = new Set(["screenshot"]);
+/** Commands whose result HA needs even without `want_result` (they feed the camera entities). */
+const ALWAYS_ANSWER = new Set(["screenshot", "webcam_snapshot"]);
 
 export class CommandRunner {
   private queue: Promise<void> = Promise.resolve();

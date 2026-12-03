@@ -27,6 +27,8 @@ export interface Settings {
   javascriptOrigins: string[];
   systemNotifications: boolean;
   reportTabDetails: boolean;
+  /** §8.3: set only by the options page after the camera permission was granted. */
+  webcam: boolean;
 }
 
 export const SETTINGS_KEY = "settings";
@@ -39,6 +41,7 @@ export const DEFAULT_SETTINGS: Omit<Settings, "browserId" | "name"> = {
   javascriptOrigins: [],
   systemNotifications: true,
   reportTabDetails: true,
+  webcam: false,
 };
 
 function stringList(value: unknown): string[] {
@@ -91,6 +94,7 @@ export class SettingsStore {
       javascriptOrigins: stringList(raw.javascriptOrigins),
       systemNotifications: pick(raw, "systemNotifications", DEFAULT_SETTINGS.systemNotifications, isBool),
       reportTabDetails: pick(raw, "reportTabDetails", DEFAULT_SETTINGS.reportTabDetails, isBool),
+      webcam: pick(raw, "webcam", DEFAULT_SETTINGS.webcam, isBool),
     };
     if (settings.browserId !== browserId) await this.area.set({ [SETTINGS_KEY]: settings });
     return settings;

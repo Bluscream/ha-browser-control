@@ -139,6 +139,11 @@ export class HaClient {
     await this.send({ type: "browser_control/event", browser_id: this.options.identity().browser_id, event, data });
   }
 
+  /** §8.3 `browser_control/frame`. */
+  async sendFrame(kind: "webcam", mime: string, image: string): Promise<void> {
+    await this.send({ type: "browser_control/frame", browser_id: this.options.identity().browser_id, kind, mime, image });
+  }
+
   async changeBrowserId(current: string, next: string): Promise<void> {
     await this.send({ type: "browser_control/change_browser_id", current_browser_id: current, new_browser_id: next });
   }

@@ -27,7 +27,9 @@ export type Capability =
   | "battery"
   | "userscripts"
   | "idle"
-  | "media";
+  | "media"
+  | "screen"
+  | "webcam";
 
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 export type JsonObject = Record<string, JsonValue>;
@@ -110,6 +112,10 @@ export interface BrowserState {
   zoom: number;
   window_state: string;
   media: MediaState;
+  screen_on: boolean;
+  screen_brightness: number;
+  screensaver_active: boolean;
+  webcam_on: boolean;
 }
 
 export type StateUpdate = Partial<BrowserState>;

@@ -18,7 +18,11 @@ export type ToBackground =
   | { kind: "battery"; level: number; charging: boolean }
   | { kind: "get-status" }
   | { kind: "reconnect" }
-  | { kind: "change-browser-id"; browserId: string };
+  | { kind: "change-browser-id"; browserId: string }
+  /** A content script asking for the current §8.1 screen view (on load). */
+  | { kind: "get-screen" }
+  /** Pointer down / key press on the blackout. */
+  | { kind: "screen-input" };
 
 /** Commands the background runs inside a page through the content script. */
 export type PageCommandName =
@@ -30,7 +34,9 @@ export type PageCommandName =
   | "scroll"
   | "media"
   | "fullscreen_element"
-  | "clear_local_storage";
+  | "clear_local_storage"
+  /** `data` is a `ScreenView` (§8.1). */
+  | "screen";
 
 export interface PageCommand {
   kind: "page-command";
@@ -64,6 +70,8 @@ const BACKGROUND_KINDS = new Set([
   "get-status",
   "reconnect",
   "change-browser-id",
+  "get-screen",
+  "screen-input",
 ]);
 
 /** Cheap shape check; each handler validates the fields it reads. */
@@ -76,5 +84,23 @@ export function isPageCommand(value: unknown): value is PageCommand {
 }
 
 export function isPageReply(value: unknown): value is PageReply {
+  return isRecord(value) && typeof value.ok === "boolean";
+}
+
+/** background → the document that owns the camera (Chromium's offscreen document). */
+export type CameraOp = "granted" | "start" | "capture" | "stop";
+
+export interface CameraRequest {
+  kind: "camera";
+  op: CameraOp;
+}
+
+export type CameraReply = { ok: true; granted?: boolean; image?: string } | { ok: false; error: string };
+
+export function isCameraRequest(value: unknown): value is CameraRequest {
+  return isRecord(value) && value.kind === "camera" && typeof value.op === "string" && ["granted", "start", "capture", "stop"].includes(value.op);
+}
+
+export function isCameraReply(value: unknown): value is CameraReply {
   return isRecord(value) && typeof value.ok === "boolean";
 }

@@ -42,6 +42,11 @@ describe("CommandRunner", () => {
     expect(results[0]?.[1]).toEqual({ success: true, result: { image: "QUJD", mime: "image/png" } });
   });
 
+  it("always answers webcam_snapshot (it feeds the webcam camera)", async () => {
+    await runner.enqueue(command("webcam_snapshot", {}, false));
+    expect(results[0]?.[1]).toEqual({ success: true, result: { image: "SU1H", mime: "image/jpeg" } });
+  });
+
   it("runs commands in arrival order", async () => {
     const order: string[] = [];
     let release: () => void = () => undefined;

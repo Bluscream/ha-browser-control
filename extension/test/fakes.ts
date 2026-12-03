@@ -4,7 +4,7 @@ import { vi } from "vitest";
 import type { Logger } from "../src/lib/log.js";
 import type { PageCommand, PageReply } from "../src/lib/messages.js";
 import type { DispatchContext, Platform } from "../src/lib/platform.js";
-import { DEFAULT_SETTINGS, type Settings } from "../src/lib/settings.js";
+import { DEFAULT_SETTINGS, type KeyValueArea, type Settings } from "../src/lib/settings.js";
 import type { TabLike } from "../src/lib/tabs.js";
 
 export const HA_URL = "https://ha.example.invalid";
@@ -19,7 +19,12 @@ export interface FakeSetup {
   platform: Platform & {
     sendToPage: ReturnType<typeof vi.fn<(tabId: number, command: PageCommand) => Promise<PageReply>>>;
   };
-  context: DispatchContext & { current: Settings; visible: Set<number> };
+  context: DispatchContext & {
+    current: Settings;
+    visible: Set<number>;
+    screen: { [K in keyof DispatchContext["screen"]]: ReturnType<typeof vi.fn<DispatchContext["screen"][K]>> };
+    webcam: { [K in keyof DispatchContext["webcam"]]: ReturnType<typeof vi.fn<DispatchContext["webcam"][K]>> };
+  };
   pageCommands: { tabId: number; command: PageCommand }[];
   mainCalls: { tabId: number; name: string; args: unknown[] }[];
   mainResult: { value: unknown };
@@ -92,6 +97,32 @@ export async function setup(urls: string[] = [`${HA_URL}/lovelace/0`, "https://e
     pageVisible(tabId) {
       return this.visible.has(tabId);
     },
+    screen: {
+      screenOn: vi.fn(() => Promise.resolve()),
+      screenOff: vi.fn(() => Promise.resolve()),
+      configureScreensaver: vi.fn(() => Promise.resolve()),
+    },
+    webcam: {
+      configure: vi.fn(() => Promise.resolve()),
+      snapshot: vi.fn(() => Promise.resolve({ image: "SU1H", mime: "image/jpeg" })),
+    },
   };
   return { platform, context, pageCommands, mainCalls, mainResult };
+}
+
+/** An in-memory `storage.local`; `data` holds what was stored. */
+export function memoryArea(initial: Record<string, unknown> = {}): KeyValueArea & { data: Record<string, unknown> } {
+  const data: Record<string, unknown> = { ...initial };
+  return {
+    data,
+    get: (key) => Promise.resolve(key in data ? { [key]: structuredClone(data[key]) } : {}),
+    set: (items) => {
+      Object.assign(data, structuredClone(items));
+      return Promise.resolve();
+    },
+    remove: (key) => {
+      Reflect.deleteProperty(data, key);
+      return Promise.resolve();
+    },
+  };
 }

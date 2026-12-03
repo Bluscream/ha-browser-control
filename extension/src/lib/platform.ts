@@ -1,8 +1,10 @@
 /** The browser operations the command dispatcher needs; the background adapts the real APIs. */
 import type { PageCommand, PageReply } from "./messages.js";
 import type { JsonValue } from "./protocol.js";
+import type { ScreenController } from "./screen.js";
 import type { Settings } from "./settings.js";
 import type { TabLike, TabQueries, WindowLike } from "./tabs.js";
+import type { WebcamController } from "./webcam.js";
 
 export interface CreateTabProps {
   url?: string;
@@ -62,4 +64,8 @@ export interface DispatchContext {
   settings(): Settings;
   /** Whether the content script last reported the tab's document as visible. */
   pageVisible(tabId: number): boolean;
+  /** §8.1/§8.2 screen light and screensaver. */
+  screen: Pick<ScreenController, "screenOn" | "screenOff" | "configureScreensaver">;
+  /** §8.3 webcam. */
+  webcam: Pick<WebcamController, "configure" | "snapshot">;
 }

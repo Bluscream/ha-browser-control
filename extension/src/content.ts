@@ -7,7 +7,9 @@ import browser from "webextension-polyfill";
 import { errorText, log } from "./lib/log.js";
 import { isPageCommand, type PageReport, type PageReply, type ToBackground } from "./lib/messages.js";
 import { sameValue } from "./lib/state.js";
+import { isScreenView } from "./lib/screen.js";
 import { Overlay } from "./content/overlay.js";
+import { ScreenShade } from "./content/screen-shade.js";
 import { mediaState, runPageCommand } from "./content/page.js";
 
 function send(message: ToBackground): void {
@@ -20,6 +22,13 @@ function send(message: ToBackground): void {
 const dark = window.matchMedia("(prefers-color-scheme: dark)");
 const overlay = new Overlay(document, (event, data) => {
   send({ kind: "page-event", event, data });
+});
+// Wake requests are cheap but a held key repeats: one per half second is enough.
+const wake = throttle(500, () => {
+  send({ kind: "screen-input" });
+}, { noTrailing: true });
+const shade = new ScreenShade(document, () => {
+  wake();
 });
 let lastReport: PageReport | undefined;
 
@@ -64,7 +73,7 @@ const onInput = (): void => {
 };
 const onMessage = (message: unknown): Promise<PageReply> | undefined => {
   if (!isPageCommand(message)) return undefined;
-  return runPageCommand(window, overlay, message).catch((error: unknown) => ({ ok: false, error: errorText(error) }));
+  return runPageCommand(window, overlay, shade, message).catch((error: unknown) => ({ ok: false, error: errorText(error) }));
 };
 
 const MEDIA_EVENTS = ["play", "pause", "ended", "volumechange", "seeked", "loadedmetadata"];
@@ -88,7 +97,9 @@ function teardown(): void {
   reportSoon.cancel();
   mediaTick.cancel();
   activity.cancel();
+  wake.cancel();
   overlay.dispose();
+  shade.dispose();
   window.removeEventListener("pagehide", onPageHide);
 }
 
@@ -98,3 +109,13 @@ function onPageHide(event: PageTransitionEvent): void {
 window.addEventListener("pagehide", onPageHide);
 
 report(true);
+
+/** Tabs that load while the screen is dimmed or off get the same layer (§8.1 scope). */
+async function syncScreen(): Promise<void> {
+  const message: ToBackground = { kind: "get-screen" };
+  const view: unknown = await browser.runtime.sendMessage(message);
+  if (isScreenView(view)) shade.apply(view);
+}
+syncScreen().catch((error: unknown) => {
+  log.debug("screen state unavailable", errorText(error));
+});

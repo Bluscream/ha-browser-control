@@ -2,7 +2,9 @@
 import { log } from "../lib/log.js";
 import type { PageCommand, PageReply } from "../lib/messages.js";
 import { num, str, strList, type JsonObject, type MediaState } from "../lib/protocol.js";
+import { isScreenView } from "../lib/screen.js";
 import type { Overlay } from "./overlay.js";
+import type { ScreenShade } from "./screen-shade.js";
 
 function mediaElements(doc: Document): HTMLMediaElement[] {
   return [...doc.querySelectorAll<HTMLMediaElement>("video, audio")];
@@ -98,7 +100,7 @@ function runConsole(data: JsonObject): PageReply {
   return { ok: true };
 }
 
-export async function runPageCommand(window: Window, overlay: Overlay, command: PageCommand): Promise<PageReply> {
+export async function runPageCommand(window: Window, overlay: Overlay, shade: ScreenShade, command: PageCommand): Promise<PageReply> {
   const doc = window.document;
   const { data } = command;
   switch (command.command) {
@@ -121,6 +123,10 @@ export async function runPageCommand(window: Window, overlay: Overlay, command: 
       return runFullscreen(doc, data);
     case "clear_local_storage":
       for (const key of strList(data, "keys")) window.localStorage.removeItem(key);
+      return { ok: true };
+    case "screen":
+      if (!isScreenView(data)) return { ok: false, error: "invalid_format" };
+      shade.apply(data);
       return { ok: true };
   }
 }

@@ -16,6 +16,7 @@ const reportTabs = inputById("report-tabs");
 const systemNotifications = inputById("system-notifications");
 const allowJs = inputById("allow-js");
 const jsOrigins = textAreaById("js-origins");
+const webcam = inputById("webcam");
 
 function done(target: HTMLElement, text: string): void {
   target.textContent = text;
@@ -32,6 +33,7 @@ async function load(): Promise<void> {
   systemNotifications.checked = settings.systemNotifications;
   allowJs.checked = settings.allowJavascript;
   jsOrigins.value = settings.javascriptOrigins.join("\n");
+  webcam.checked = settings.webcam;
 }
 
 async function refreshStatus(): Promise<void> {
@@ -145,6 +147,44 @@ byId("grant-all").addEventListener("click", () => {
       done(featuresResult, ok ? "Access to all sites granted." : "Access refused.");
     })
     .catch(showError(featuresResult, "Request failed"));
+});
+
+/**
+ * §8.3: the prompt has to come from a visible extension page; once granted for the extension's
+ * origin, the offscreen document (Chromium) or background page (Firefox) can open the camera.
+ * The stream here is only the permission probe and is released right away.
+ */
+async function grantCamera(): Promise<void> {
+  const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+  for (const track of stream.getTracks()) track.stop();
+}
+
+const webcamResult = byId("webcam-result");
+webcam.addEventListener("change", () => {
+  const onError = (error: unknown): void => {
+    webcam.checked = false;
+    store
+      .update({ webcam: false })
+      .catch(showError(webcamResult, "Could not store the setting"))
+      .finally(() => {
+        showError(webcamResult, "Camera not enabled")(error);
+      });
+  };
+  if (!webcam.checked) {
+    store
+      .update({ webcam: false })
+      .then(() => {
+        done(webcamResult, "Webcam off; the camera is released.");
+      })
+      .catch(onError);
+    return;
+  }
+  grantCamera()
+    .then(async () => {
+      await store.update({ webcam: true });
+      done(webcamResult, "Camera access granted. Home Assistant's Webcam switch now controls it.");
+    })
+    .catch(onError);
 });
 
 const onStatusError = showError(statusEl, "Background unreachable");
