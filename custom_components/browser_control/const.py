@@ -37,6 +37,29 @@ CAP_SCREENSHOT: Final = "screenshot"
 CAP_BATTERY: Final = "battery"
 CAP_IDLE: Final = "idle"
 CAP_MEDIA: Final = "media"
+CAP_SCREEN: Final = "screen"
+CAP_WEBCAM: Final = "webcam"
+
+# Commands of the screen light, screensaver and webcam (§8).
+CMD_SCREEN_ON: Final = "screen_on"
+CMD_SCREEN_OFF: Final = "screen_off"
+CMD_SCREENSAVER_CONFIG: Final = "screensaver_config"
+CMD_WEBCAM_CONFIG: Final = "webcam_config"
+CMD_WEBCAM_SNAPSHOT: Final = "webcam_snapshot"
+
+# Screensaver timeout (§8.2): 0 disables it, else MIN..MAX seconds.
+SCREENSAVER_TIMEOUT_MIN: Final = 10
+SCREENSAVER_TIMEOUT_MAX: Final = 86400
+
+# Webcam (§8.3).
+WEBCAM_INTERVAL_MIN: Final = 1
+WEBCAM_INTERVAL_MAX: Final = 60
+WEBCAM_INTERVAL_DEFAULT: Final = 5
+WEBCAM_SNAPSHOT_TIMEOUT: Final = 10.0
+FRAME_KIND_WEBCAM: Final = "webcam"
+FRAME_MIMES: Final = ("image/jpeg", "image/png", "image/webp")
+# Cap for one decoded frame (2 MiB); frames live in memory only.
+MAX_FRAME_BYTES: Final = 2 * 1024 * 1024
 
 # Signals.
 SIGNAL_BROWSER_ADDED: Final = f"{DOMAIN}_browser_added"
@@ -122,6 +145,7 @@ EVENT_POPUP_DISMISSED: Final = "popup_dismissed"
 EVENT_POPUP_TIMEOUT: Final = "popup_timeout"
 EVENT_NOTIFICATION_ACTION: Final = "notification_action"
 EVENT_ACTIVITY: Final = "activity"
+EVENT_SCREEN_WAKE_REQUEST: Final = "screen_wake_request"
 
 DEVICE_TRIGGER_TYPES: Final = (
     EVENT_POPUP_BUTTON,
@@ -129,7 +153,11 @@ DEVICE_TRIGGER_TYPES: Final = (
     EVENT_POPUP_TIMEOUT,
     EVENT_NOTIFICATION_ACTION,
     EVENT_ACTIVITY,
+    EVENT_SCREEN_WAKE_REQUEST,
 )
+
+# Device trigger types offered only to browsers with this capability.
+TRIGGER_CAPABILITY: Final[dict[str, str]] = {EVENT_SCREEN_WAKE_REQUEST: CAP_SCREEN}
 
 POPUP_ACTION_FIELDS: Final[dict[str, str]] = {
     "right_button_action": "right",

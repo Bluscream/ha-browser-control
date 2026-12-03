@@ -19,7 +19,16 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.loader import async_get_integration
 
-from .const import BROWSER_ID_RE, DOMAIN, PROTOCOL_VERSION, JsonDict
+from .browser import ImageTooLargeError, decode_image
+from .const import (
+    BROWSER_ID_RE,
+    DOMAIN,
+    FRAME_KIND_WEBCAM,
+    FRAME_MIMES,
+    MAX_FRAME_BYTES,
+    PROTOCOL_VERSION,
+    JsonDict,
+)
 from .hub import DATA_HUB, BrowserControlHub
 
 if TYPE_CHECKING:
@@ -38,6 +47,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
         ws_update,
         ws_result,
         ws_event,
+        ws_frame,
         ws_change_browser_id,
         ws_info,
     ):
@@ -114,6 +124,7 @@ def ws_connect(
         hub.async_disconnect(browser, connection)
 
     connection.subscriptions[msg_id] = _closed
+    hub.async_push_config(browser)
 
 
 @websocket_command(
@@ -175,6 +186,34 @@ def ws_event(hass: HomeAssistant, connection: ActiveConnection, msg: JsonDict) -
     hass.data[DATA_HUB].async_event(
         browser, msg["event"], msg["data"], connection.context(msg)
     )
+
+
+@websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/frame",
+        vol.Required("browser_id"): BROWSER_ID,
+        vol.Required("kind"): vol.In([FRAME_KIND_WEBCAM]),
+        vol.Required("mime"): vol.In(FRAME_MIMES),
+        vol.Required("image"): cv.string,
+    }
+)
+@callback
+def ws_frame(hass: HomeAssistant, connection: ActiveConnection, msg: JsonDict) -> None:
+    """Store the latest webcam frame of the browser this socket owns (§8.3)."""
+    if (browser := _owned_browser(hass, connection, msg, "browser_id")) is None:
+        return
+    try:
+        image, mime = decode_image(msg["image"], msg["mime"], max_bytes=MAX_FRAME_BYTES)
+    except ImageTooLargeError:
+        connection.send_error(
+            msg["id"], ERR_INVALID_FORMAT, f"Frame exceeds {MAX_FRAME_BYTES} bytes"
+        )
+        return
+    except ValueError:  # binascii.Error is a ValueError
+        connection.send_error(msg["id"], ERR_INVALID_FORMAT, "Invalid base64 image")
+        return
+    hass.data[DATA_HUB].async_frame(browser, image, mime)
+    connection.send_result(msg["id"])
 
 
 @websocket_command(

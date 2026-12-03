@@ -41,6 +41,9 @@
       },
       "dark_mode": {
         "default": "mdi:theme-light-dark"
+      },
+      "screensaver_active": {
+        "default": "mdi:monitor-shimmer"
       }
     },
     "select": {
@@ -57,11 +60,26 @@
         "state": {
           "on": "mdi:volume-off"
         }
+      },
+      "screensaver_wake_on_input": {
+        "default": "mdi:gesture-tap"
+      },
+      "webcam": {
+        "default": "mdi:webcam-off",
+        "state": {
+          "on": "mdi:webcam"
+        }
       }
     },
     "number": {
       "zoom": {
         "default": "mdi:magnify"
+      },
+      "screensaver_timeout": {
+        "default": "mdi:timer-outline"
+      },
+      "webcam_interval": {
+        "default": "mdi:timer-sync-outline"
       }
     },
     "button": {
@@ -93,6 +111,19 @@
     "text": {
       "navigate": {
         "default": "mdi:compass"
+      }
+    },
+    "light": {
+      "screen": {
+        "default": "mdi:monitor",
+        "state": {
+          "off": "mdi:monitor-off"
+        }
+      }
+    },
+    "camera": {
+      "webcam": {
+        "default": "mdi:webcam"
       }
     }
   }

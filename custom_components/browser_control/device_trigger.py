@@ -16,7 +16,13 @@ from homeassistant.const import (
 )
 from homeassistant.helpers import device_registry as dr
 
-from .const import DEVICE_TRIGGER_TYPES, DOMAIN, EVENT_BROWSER_CONTROL
+from .const import (
+    DEVICE_TRIGGER_TYPES,
+    DOMAIN,
+    EVENT_BROWSER_CONTROL,
+    TRIGGER_CAPABILITY,
+)
+from .hub import DATA_HUB
 
 if TYPE_CHECKING:
     from homeassistant.core import CALLBACK_TYPE, HomeAssistant
@@ -38,9 +44,11 @@ def _browser_id(hass: HomeAssistant, device_id: str) -> str | None:
 async def async_get_triggers(
     hass: HomeAssistant, device_id: str
 ) -> list[dict[str, str]]:
-    """List the triggers of a browser device."""
-    if _browser_id(hass, device_id) is None:
+    """List the triggers of a browser device (capability-gated ones if supported)."""
+    if (browser_id := _browser_id(hass, device_id)) is None:
         return []
+    hub = hass.data.get(DATA_HUB)
+    browser = None if hub is None else hub.browsers.get(browser_id)
     return [
         {
             CONF_PLATFORM: "device",
@@ -49,6 +57,8 @@ async def async_get_triggers(
             CONF_TYPE: trigger_type,
         }
         for trigger_type in DEVICE_TRIGGER_TYPES
+        if browser is None
+        or browser.has_capability(TRIGGER_CAPABILITY.get(trigger_type))
     ]
 
 

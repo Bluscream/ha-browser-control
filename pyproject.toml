@@ -1,6 +1,6 @@
 [project]
 name = "ha-browser-control"
-version = "0.1.0"
+version = "0.2.0"
 description = "Home Assistant integration controlling browsers through a companion extension"
 requires-python = ">=3.14"
 

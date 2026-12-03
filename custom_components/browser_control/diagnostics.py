@@ -1,4 +1,4 @@
-"""Diagnostics; no secrets are stored server-side, so nothing is redacted."""
+"""Diagnostics; no secrets are stored server-side; image bytes are never included."""
 
 from __future__ import annotations
 
@@ -25,6 +25,13 @@ def _browser(hub: BrowserControlHub, browser: Browser) -> JsonDict:
         **browser.to_stored(),
         "connected": browser.connected,
         "has_screenshot": browser.screenshot is not None,
+        "webcam_frame": None
+        if (frame := browser.webcam_frame) is None
+        else {
+            "mime": frame.mime,
+            "size": len(frame.image),
+            "received": frame.received.isoformat(),
+        },
         "pending_actions": hub.actions.pending(browser.browser_id),
         "state": state,
     }

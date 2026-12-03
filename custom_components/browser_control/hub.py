@@ -15,7 +15,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
 
 from .actions import ActionManager
-from .browser import Browser, StoredBrowser
+from .browser import Browser, BrowserConfig, StoredBrowser
 from .const import (
     DEFAULT_ACTIVITY_COOLDOWN,
     DOMAIN,
@@ -124,6 +124,32 @@ class BrowserControlHub:
             async_dispatcher_send(self.hass, SIGNAL_BROWSER_ADDED, browser)
         self._notify(browser)
         return browser
+
+    @callback
+    def async_push_config(self, browser: Browser) -> None:
+        """Send the HA-owned settings (§8.2, §8.3) to a connected browser."""
+        browser.push_screensaver_config()
+        browser.push_webcam_config()
+
+    @callback
+    def async_set_config(self, browser: Browser, config: BrowserConfig) -> None:
+        """Change HA-owned settings, persist them and push them if changed."""
+        old = browser.config
+        browser.config = config
+        if config == old:
+            return
+        self.async_schedule_save()
+        if browser.config.screensaver_payload() != old.screensaver_payload():
+            browser.push_screensaver_config()
+        if browser.config.webcam_payload() != old.webcam_payload():
+            browser.push_webcam_config()
+        self._notify(browser)
+
+    @callback
+    def async_frame(self, browser: Browser, image: bytes, mime: str) -> None:
+        """Keep the latest webcam frame (memory only) and refresh the camera."""
+        browser.set_webcam_frame(image, mime)
+        self._notify(browser)
 
     @callback
     def _replace(self, browser: Browser) -> None:

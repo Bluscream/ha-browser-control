@@ -1,4 +1,4 @@
-"""Binary sensors (§5): FullyKiosk, charging, dark mode, activity, audio."""
+"""Binary sensors: FullyKiosk, charging, dark mode, activity, audio, screensaver."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
 
-from .const import CAP_BATTERY, CAP_TABS, JsonDict
+from .const import CAP_BATTERY, CAP_SCREEN, CAP_TABS, JsonDict
 from .entity import (
     BrowserControlEntity,
     BrowserControlEntityDescription,
@@ -57,6 +57,7 @@ DESCRIPTIONS: tuple[BrowserBinarySensorDescription, ...] = (
     BrowserBinarySensorDescription(
         key="audible", capability=CAP_TABS, device_class=BinarySensorDeviceClass.SOUND
     ),
+    BrowserBinarySensorDescription(key="screensaver_active", capability=CAP_SCREEN),
 )
 ACTIVITY = BrowserBinarySensorDescription(
     key="activity", device_class=BinarySensorDeviceClass.MOTION

@@ -29,7 +29,8 @@
       "popup_dismissed": "Popup dismissed",
       "popup_timeout": "Popup timed out",
       "notification_action": "Notification action clicked",
-      "activity": "User activity"
+      "activity": "User activity",
+      "screen_wake_request": "Screen wake requested"
     }
   },
   "entity": {
@@ -94,6 +95,9 @@
       },
       "audible": {
         "name": "Playing audio"
+      },
+      "screensaver_active": {
+        "name": "Screensaver"
       }
     },
     "select": {
@@ -113,11 +117,28 @@
     "switch": {
       "muted": {
         "name": "Muted"
+      },
+      "screensaver_wake_on_input": {
+        "name": "Screensaver wakes on input"
+      },
+      "webcam": {
+        "name": "Webcam",
+        "state_attributes": {
+          "capturing": {
+            "name": "Capturing"
+          }
+        }
       }
     },
     "number": {
       "zoom": {
         "name": "Zoom"
+      },
+      "screensaver_timeout": {
+        "name": "Screensaver timeout"
+      },
+      "webcam_interval": {
+        "name": "Webcam interval"
       }
     },
     "button": {
@@ -154,11 +175,19 @@
     "camera": {
       "screenshot": {
         "name": "Screenshot"
+      },
+      "webcam": {
+        "name": "Webcam"
       }
     },
     "media_player": {
       "media": {
         "name": "Browser player"
+      }
+    },
+    "light": {
+      "screen": {
+        "name": "Screen"
       }
     }
   },
@@ -201,6 +230,12 @@
     },
     "unknown_tab": {
       "message": "Unknown tab: {tab}"
+    },
+    "invalid_frame": {
+      "message": "{browser}: the webcam frame is not valid base64 or exceeds 2 MB."
+    },
+    "invalid_screensaver_timeout": {
+      "message": "Screensaver timeout must be 0 (disabled) or {min}-{max} seconds."
     }
   },
   "issues": {

@@ -29,7 +29,8 @@
       "popup_dismissed": "Popup geschlossen",
       "popup_timeout": "Popup-Zeit abgelaufen",
       "notification_action": "Benachrichtigungsaktion geklickt",
-      "activity": "Benutzeraktivität"
+      "activity": "Benutzeraktivität",
+      "screen_wake_request": "Bildschirm-Aufwecken angefordert"
     }
   },
   "entity": {
@@ -94,6 +95,9 @@
       },
       "audible": {
         "name": "Spielt Audio"
+      },
+      "screensaver_active": {
+        "name": "Bildschirmschoner"
       }
     },
     "select": {
@@ -113,11 +117,28 @@
     "switch": {
       "muted": {
         "name": "Stummgeschaltet"
+      },
+      "screensaver_wake_on_input": {
+        "name": "Bildschirmschoner endet bei Eingabe"
+      },
+      "webcam": {
+        "name": "Webcam",
+        "state_attributes": {
+          "capturing": {
+            "name": "Nimmt auf"
+          }
+        }
       }
     },
     "number": {
       "zoom": {
         "name": "Zoom"
+      },
+      "screensaver_timeout": {
+        "name": "Bildschirmschoner-Zeitlimit"
+      },
+      "webcam_interval": {
+        "name": "Webcam-Intervall"
       }
     },
     "button": {
@@ -154,11 +175,19 @@
     "camera": {
       "screenshot": {
         "name": "Screenshot"
+      },
+      "webcam": {
+        "name": "Webcam"
       }
     },
     "media_player": {
       "media": {
         "name": "Browser-Player"
+      }
+    },
+    "light": {
+      "screen": {
+        "name": "Bildschirm"
       }
     }
   },
@@ -201,6 +230,12 @@
     },
     "unknown_tab": {
       "message": "Unbekannter Tab: {tab}"
+    },
+    "invalid_frame": {
+      "message": "{browser}: Das Webcam-Bild ist kein gültiges Base64 oder größer als 2 MB."
+    },
+    "invalid_screensaver_timeout": {
+      "message": "Das Bildschirmschoner-Zeitlimit muss 0 (deaktiviert) oder {min}-{max} Sekunden sein."
     }
   },
   "issues": {
