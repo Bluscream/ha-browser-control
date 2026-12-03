@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>HA Browser Control options</title>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <header><img src="icons/icon-32.png" alt="" width="32" height="32"><h1>HA Browser Control</h1></header>
+  <p>Status: <span id="status" role="status" aria-live="polite">…</span></p>
+
+  <h2>Home Assistant</h2>
+  <fieldset>
+    <label>Home Assistant URL
+      <input id="ha-url" type="url" placeholder="https://homeassistant.local:8123" autocomplete="url">
+    </label>
+    <label>Long-lived access token <span class="note">(Profile → Security in Home Assistant)</span>
+      <input id="token" type="password" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="row">
+      <button id="save-connection" class="primary" type="button">Save and connect</button>
+      <button id="sign-in" type="button">Sign in with Home Assistant</button>
+      <button id="sign-out" type="button">Forget sign-in</button>
+    </div>
+    <p class="note">Saving asks for access to the Home Assistant address only. Signing in stores Home
+      Assistant's refresh token in this browser's extension storage; it overrides the token field.</p>
+    <p id="connection-result" role="alert"></p>
+  </fieldset>
+
+  <h2>This browser</h2>
+  <fieldset>
+    <label>Browser ID <span class="note">(lowercase letters, digits and <code>_</code>, up to 64)</span>
+      <input id="browser-id" type="text" pattern="[a-z0-9_]{1,64}" spellcheck="false">
+    </label>
+    <label>Device name
+      <input id="name" type="text">
+    </label>
+    <div class="row"><button id="save-identity" type="button">Save</button></div>
+    <p id="identity-result" role="alert"></p>
+  </fieldset>
+
+  <h2>Privacy and features</h2>
+  <fieldset>
+    <label class="check"><input id="report-tabs" type="checkbox">
+      <span>Report tab titles and URLs to Home Assistant (the <code>tabs</code> list). Off: tabs are listed
+        without them.</span></label>
+    <label class="check"><input id="system-notifications" type="checkbox">
+      <span>Use system notifications when the target tab is hidden or asks for it</span></label>
+    <label class="check"><input id="allow-js" type="checkbox">
+      <span><strong>Allow JavaScript from Home Assistant</strong> (the <code>javascript</code> command runs
+        code from any HA admin or automation in your pages)</span></label>
+    <label>Only on these origins (one per line; empty = any page)
+      <textarea id="js-origins" spellcheck="false" placeholder="https://example.com"></textarea>
+    </label>
+    <p class="note">Chrome 135+: for pages with a strict Content Security Policy, open
+      <code>chrome://extensions</code>, choose <em>Details</em> on this extension and turn on
+      <em>Allow user scripts</em>. Without it the code is injected as a script element, which such
+      pages block (the command then fails with <code>csp_blocked</code>).</p>
+    <div class="row">
+      <button id="save-features" type="button">Save</button>
+      <button id="grant-all" type="button">Grant access to all sites</button>
+    </div>
+    <p class="note">Access to all sites is needed for screenshots and for JavaScript without the
+      allowlist. It is never requested unless you press this button or enable JavaScript.</p>
+    <p id="features-result" role="alert"></p>
+  </fieldset>
+  <script src="options.js"></script>
+</body>
+</html>

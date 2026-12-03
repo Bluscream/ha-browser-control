@@ -1,0 +1,23 @@
+:root { color-scheme: light dark; font: 14px/1.4 system-ui, sans-serif; }
+body { margin: 0; padding: 16px; max-width: 680px; }
+body.popup { width: 300px; }
+header { display: flex; align-items: center; gap: 8px; }
+h1 { font-size: 16px; margin: 0; }
+h2 { font-size: 14px; margin: 18px 0 6px; }
+fieldset { border: 1px solid rgb(127 127 127 / 35%); border-radius: 6px; margin: 0 0 12px; padding: 8px 12px; }
+label { display: block; margin: 6px 0; }
+label.check { display: flex; gap: 6px; align-items: flex-start; }
+input[type="text"], input[type="url"], input[type="password"], textarea { width: 100%; box-sizing: border-box; padding: 4px 6px; font: inherit; }
+textarea { min-height: 60px; font-family: ui-monospace, monospace; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.note { opacity: 0.75; font-size: 12px; }
+.error { color: #dc2626; }
+.ok { color: #16a34a; }
+button { padding: 4px 12px; }
+button.primary { font-weight: 600; }
+#status[data-phase="connected"] { color: #16a34a; }
+#status[data-phase="auth_invalid"], #status[data-phase="error"] { color: #dc2626; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 8px; word-break: break-all; }
+dt { opacity: 0.75; }
+dd { margin: 0; font-family: ui-monospace, monospace; }
+code { font-family: ui-monospace, monospace; }
