@@ -1,0 +1,43 @@
+[project]
+name = "ha-browser-control"
+version = "0.1.0"
+description = "Home Assistant integration controlling browsers through a companion extension"
+requires-python = ">=3.14"
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+extend-exclude = ["extension"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  # Conflict with `ruff format` (documented in the ruff formatter docs).
+  "COM812",
+  # D203 conflicts with D211 and D213 with D212; we use D211 + D212 (HA style).
+  "D203",
+  "D213",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  # pytest uses plain assert statements.
+  "S101",
+  # Tests compare against literal expected values on purpose.
+  "PLR2004",
+  # Tests inspect internal state of the objects under test.
+  "SLF001",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["custom_components"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
