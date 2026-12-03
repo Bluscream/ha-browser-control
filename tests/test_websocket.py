@@ -156,7 +156,7 @@ async def test_info(connect_browser: BrowserFactory) -> None:
     browser = await connect_browser()
     reply = await browser.call("info")
     assert reply["result"] == {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "protocol": 1,
         "browsers": ["browser_test"],
     }

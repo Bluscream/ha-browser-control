@@ -59,6 +59,17 @@ CAPABILITY_ENTITIES = {
     },
     "idle": {"sensor.browser_test_idle_state"},
     "media": {"media_player.browser_test_media"},
+    "screen": {
+        "light.browser_test_screen",
+        "binary_sensor.browser_test_screensaver_active",
+        "number.browser_test_screensaver_timeout",
+        "switch.browser_test_screensaver_wake_on_input",
+    },
+    "webcam": {
+        "camera.browser_test_webcam",
+        "switch.browser_test_webcam",
+        "number.browser_test_webcam_interval",
+    },
 }
 
 
@@ -95,7 +106,7 @@ async def test_each_capability_adds_its_entities(
     """Every capability adds exactly its entities; reconnecting adds more."""
     await connect_browser(caps=[capability])
     assert _entity_ids(hass) == BASE_ENTITIES | CAPABILITY_ENTITIES[capability]
-    await connect_browser()
+    await connect_browser(caps=sorted(CAPABILITY_ENTITIES))
     assert _entity_ids(hass) == BASE_ENTITIES.union(*CAPABILITY_ENTITIES.values())
 
 
