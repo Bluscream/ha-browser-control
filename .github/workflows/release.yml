@@ -1,0 +1,65 @@
+name: Release browser extension
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create or update (e.g. extension-v0.1.0); empty = build artifacts only"
+        required: false
+        default: ""
+      prerelease:
+        description: "Mark the GitHub release as a pre-release"
+        type: boolean
+        default: true
+  # Disabled: workflows do not run under this account; uncomment if you fork this repository.
+  # push:
+  #   tags: ["extension-v*"]
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: extension
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - run: npm ci
+      - name: Restore the CRX signing key (optional)
+        env:
+          CRX_KEY: ${{ secrets.CRX_KEY }}
+        run: |
+          if [ -n "$CRX_KEY" ]; then
+            printf '%s\n' "$CRX_KEY" > "$RUNNER_TEMP/crx-key.pem"
+            echo "CRX_KEY_PATH=$RUNNER_TEMP/crx-key.pem" >> "$GITHUB_ENV"
+          fi
+      # lint + tests + build + web-ext lint, then the release files
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ha-browser-control-extension
+          path: extension/release/
+      - name: Publish the GitHub release
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          flags=()
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes "Browser extension $TAG. Verify with sha256sum -c SHA256SUMS." "${flags[@]}"
+          gh release upload "$TAG" release/* --clobber
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/crx-key.pem"
