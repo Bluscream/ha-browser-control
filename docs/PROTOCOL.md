@@ -166,7 +166,62 @@ also register every Browser Mod service under the `browser_mod` domain with the 
 HA creates only entities whose capability is present and answers service calls for missing
 capabilities with `ServiceValidationError("<browser>: unsupported")`.
 
-## 8. Non-goals (v1)
+## 8. v0.2 additions: screen light, screensaver, webcam camera
 
-Camera/microphone streaming (Browser Mod's webcam camera), Fully Kiosk APIs, Browser Mod's
-frontend panel/settings sync, screensaver. Documented as differences in the README.
+### 8.1 Screen light (Browser Mod's `light` "screen")
+
+- Capability `screen`. Entity: **light** "Screen" (`<browser_id>_screen`), color mode `brightness`.
+  - `on` = page visible; `off` = **blackout** (fully black, pointer events blocked so the
+    page can't be clicked through).
+  - `brightness` 1–255 dims the page while on: a black overlay with opacity
+    `(255 - brightness) / 255 * 0.95` (never fully black while "on"; that's `off`).
+- Commands (HA → extension): `screen_on` `{brightness?: 1..255}`, `screen_off` `{}`.
+- State keys: `screen_on: bool`, `screen_brightness: int 1..255` (same names as Browser Mod).
+- **Scope:** the overlay is applied to **every tab of every normal window** (content script
+  overlay, closed Shadow DOM, highest `z-index`, above our own popups and toasts) and to new tabs as they load, so switching tabs doesn't escape it. Browser UI
+  (tab strip, address bar) can't be covered by an extension; `kiosk` handles that separately.
+- Waking: with the screen `off`, a pointer down or key press on the blackout does **not** turn
+  it on by itself; it fires event `screen_wake_request` (so HA decides, as with Browser Mod).
+  Exception: the screensaver (8.2) wakes locally if `screensaver_wake_on_input` is true.
+- Persisted in `storage.local` across browser restarts; re-applied on startup and sent in the
+  full `update`.
+
+### 8.2 Screensaver
+
+- Capability `screen` (same overlay). Config entities (HA side, per browser; values pushed to
+  the extension with command `screensaver_config`): **number** "Screensaver timeout"
+  (0 = disabled, 10–86400 s, default 0), **switch** "Screensaver wakes on input" (default on).
+- Behaviour (extension): after `timeout` seconds without activity (the same input events as
+  the `activity` sensor, in any tab) → blackout (`screen_on:false`, extra state
+  `screensaver_active: true`). Input while the screensaver is active → if wake-on-input,
+  restore the previous screen state locally; else fire `screen_wake_request`.
+  `screen_on` from HA always clears the screensaver.
+- State key: `screensaver_active: bool` → **binary_sensor** "Screensaver".
+
+### 8.3 Webcam camera (Browser Mod's camera)
+
+- Capability `webcam`, only after the user enabled it in the extension options **and** granted
+  camera access (Chromium: `getUserMedia` in the offscreen document; Firefox: in an extension
+  page opened once for the permission, then the background page). Off by default.
+- Entity: **camera** "Webcam" (`<browser_id>_webcam`), separate from the screenshot camera.
+- The extension sends JPEG snapshots with WS command `browser_control/frame`
+  `{browser_id, kind: "webcam", mime: "image/jpeg", image: <base64>}` (new §3 command),
+  at the interval set by HA's **number** "Webcam interval" (1–60 s, default 5; pushed with
+  command `webcam_config {interval, enabled}`) and on request: command `webcam_snapshot`
+  (`want_result`, result `{image, mime}`); HA uses it for `camera.snapshot`/the camera image.
+- **switch** "Webcam" (on = capturing and sending frames; off = camera released, the
+  browser's in-use indicator goes away). State key `webcam_on: bool`.
+- Frames: max 1280×720, JPEG quality 0.7; never stored by the extension.
+
+### 8.4 Services
+
+None added: like Browser Mod, the screen is controlled through the Screen light entity
+(`light.turn_on` with `brightness`, `light.turn_off`), and the webcam through its switch and
+camera entities.
+
+## 9. Non-goals
+
+Fully Kiosk APIs (only exist inside the Fully Kiosk Android app, which can't run extensions).
+Planned for v0.3: Browser Mod's frontend settings panel (per-browser HA frontend settings on HA
+tabs), and `toast`, `alert`, `confirm` services (`confirm` returns the user's answer as a
+service response).
