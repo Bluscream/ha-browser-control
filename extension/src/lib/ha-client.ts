@@ -8,6 +8,8 @@ import { parseSubscriptionEvent, type CommandEvent, type JsonObject, type StateU
 import type { StateReporter } from "./state.js";
 
 export const PING_INTERVAL_MS = 20_000;
+/** Retry delay for a failed `connect` (e.g. HA still starting: `unknown_command` / `not_found`). */
+export const RESUBSCRIBE_DELAY_MS = 10_000;
 
 /** A WebSocket command; `id` is added by the library. */
 export interface HaMessage {
@@ -52,13 +54,13 @@ export class HaClient {
   private connection: HaConnection | undefined;
   private unsubscribe: (() => Promise<void>) | undefined;
   private pingTimer: ReturnType<typeof setInterval> | undefined;
+  private retryTimer: ReturnType<typeof setTimeout> | undefined;
   private stopped = false;
   private readonly onReady = (): void => {
-    this.subscribe().catch((error: unknown) => {
-      this.options.onStatus("error", errorText(error));
-    });
+    void this.subscribeOrRetry();
   };
   private readonly onDisconnected = (): void => {
+    this.clearRetry();
     this.reporter.disconnected();
     this.unsubscribe = undefined;
     this.options.onStatus("disconnected", "connection lost, reconnecting");
@@ -98,12 +100,13 @@ export class HaClient {
         this.options.log.debug("ping failed", errorText(error));
       });
     }, PING_INTERVAL_MS);
-    await this.subscribe();
+    await this.subscribeOrRetry();
   }
 
   /** Tears down everything `start` set up. */
   async stop(): Promise<void> {
     this.stopped = true;
+    this.clearRetry();
     if (this.pingTimer !== undefined) clearInterval(this.pingTimer);
     this.pingTimer = undefined;
     this.reporter.disconnected();
@@ -146,6 +149,30 @@ export class HaClient {
 
   async changeBrowserId(current: string, next: string): Promise<void> {
     await this.send({ type: "browser_control/change_browser_id", current_browser_id: current, new_browser_id: next });
+  }
+
+  private clearRetry(): void {
+    if (this.retryTimer !== undefined) clearTimeout(this.retryTimer);
+    this.retryTimer = undefined;
+  }
+
+  /**
+   * The socket can be up while the integration is not (HA still starting, entry reloading): the
+   * library only fires "ready" again after a socket loss, so a failed `connect` is retried here.
+   */
+  private async subscribeOrRetry(): Promise<void> {
+    this.clearRetry();
+    try {
+      await this.subscribe();
+    } catch (error) {
+      this.options.onStatus("error", errorText(error));
+      const connection = this.connection;
+      if (this.stopped || connection === undefined) return;
+      this.retryTimer = setTimeout(() => {
+        this.retryTimer = undefined;
+        if (this.connection === connection && !this.stopped) void this.subscribeOrRetry();
+      }, RESUBSCRIBE_DELAY_MS);
+    }
   }
 
   /** `browser_control/connect` + full state; runs on start and on every library "ready". */

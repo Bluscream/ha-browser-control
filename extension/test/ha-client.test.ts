@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HaClient, PING_INTERVAL_MS, type HaConnection, type HaMessage } from "../src/lib/ha-client.js";
+import { HaClient, PING_INTERVAL_MS, RESUBSCRIBE_DELAY_MS, type HaConnection, type HaMessage } from "../src/lib/ha-client.js";
 import type { ConnectionPhase } from "../src/lib/messages.js";
 import type { CommandEvent } from "../src/lib/protocol.js";
 import { StateReporter } from "../src/lib/state.js";
@@ -90,6 +90,26 @@ describe("HaClient", () => {
       { type: "browser_control/update", browser_id: "browser_x", data: { path: "/lovelace", width: 800, currentUser: "Ada" } },
     ]);
     expect(phases).toEqual(["connecting", "connected"]);
+  });
+
+  it("retries connect while the integration is not loaded yet", async () => {
+    let failures = 2;
+    const original = connection.subscribeMessage.bind(connection);
+    connection.subscribeMessage = (callback, message) => {
+      if (failures > 0) {
+        failures -= 1;
+        return Promise.reject(new Error("unknown_command"));
+      }
+      return original(callback, message);
+    };
+    await client.start();
+    expect(phases).toContain("error");
+    expect(connection.subscriptions).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(RESUBSCRIBE_DELAY_MS);
+    expect(connection.subscriptions).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(RESUBSCRIBE_DELAY_MS);
+    expect(connection.subscriptions).toHaveLength(1);
+    expect(phases.at(-1)).toBe("connected");
   });
 
   it("re-sends connect and the full state after a reconnect", async () => {
