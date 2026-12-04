@@ -29,6 +29,9 @@ export const targets = {
   firefox: {
     ...base,
     background: { scripts: ["background.js"] },
+    // Firefox's default MV3 policy adds upgrade-insecure-requests, which turns ws:// into wss:// and
+    // makes a plain-HTTP Home Assistant unreachable. Same policy without that directive.
+    content_security_policy: { extension_pages: "script-src 'self'" },
     browser_specific_settings: {
       gecko: {
         id: "ha-browser-control@bluscream",

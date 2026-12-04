@@ -47,6 +47,9 @@ do so while Browser Mod itself is installed.
    - **Firefox:** the `.xpi` is unsigned for now (until it's on addons.mozilla.org), so it
      installs in Firefox Developer Edition/Nightly, LibreWolf or Firefox ESR with
      `xpinstall.signatures.required = false`; or load the zip as a temporary add-on.
+     With *HTTPS-Only Mode* on and Home Assistant on plain `http://`, Firefox upgrades the
+     extension's `ws://` connection and it never connects: turn HTTPS-Only off or add an
+     exception for the extension (`about:preferences#privacy`).
 3. Open the extension's options: enter your HA URL and a long-lived access token (or *Sign in
    with Home Assistant*). The browser appears as a new device.
 

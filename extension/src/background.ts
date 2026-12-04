@@ -67,7 +67,8 @@ const screen = new ScreenController(browser.storage.local, {
   },
   // One alarm backs the one in-memory timer, so a stopped worker still starts the screensaver.
   deadline: (at) => {
-    const done = at === undefined ? browser.alarms.clear(SCREENSAVER_ALARM) : browser.alarms.create(SCREENSAVER_ALARM, { when: at });
+    // Promise.resolve: Firefox before 140 returns undefined from alarms.create instead of a promise.
+    const done = at === undefined ? browser.alarms.clear(SCREENSAVER_ALARM) : Promise.resolve(browser.alarms.create(SCREENSAVER_ALARM, { when: at }));
     done.catch((error: unknown) => {
       log.debug("screensaver alarm not updated", errorText(error));
     });
@@ -320,7 +321,8 @@ browser.runtime.onSuspend.addListener(() => {
 
 reporter.set(activity.initial());
 aggregator.start();
-browser.alarms.create(WATCHDOG, { periodInMinutes: 1 }).catch((error: unknown) => {
+// Promise.resolve: Firefox before 140 returns undefined from alarms.create instead of a promise.
+Promise.resolve(browser.alarms.create(WATCHDOG, { periodInMinutes: 1 })).catch((error: unknown) => {
   log.warn("could not create the watchdog alarm", errorText(error));
 });
 // Chrome: the Battery API is only reachable from a document, so the offscreen one reports it.
