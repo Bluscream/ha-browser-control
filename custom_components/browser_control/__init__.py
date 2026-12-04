@@ -9,6 +9,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .const import (
     BROWSER_MOD_DOMAIN,
@@ -17,6 +18,7 @@ from .const import (
     DEFAULT_ACTIVITY_COOLDOWN,
     DOMAIN,
     ISSUE_BROWSER_MOD_CONFLICT,
+    SIGNAL_BROWSER_REMOVED,
 )
 from .hub import DATA_HUB, BrowserControlHub
 from .services import (
@@ -122,7 +124,7 @@ async def async_unload_entry(
 
 
 async def async_remove_config_entry_device(
-    hass: HomeAssistant,  # noqa: ARG001 -- signature required by HA's device removal hook.
+    hass: HomeAssistant,
     entry: BrowserControlConfigEntry,
     device: DeviceEntry,
 ) -> bool:
@@ -135,5 +137,8 @@ async def async_remove_config_entry_device(
             return False
         del hub.browsers[browser_id]
         hub.actions.forget(browser_id)
+        hub.live_entities.pop(browser_id, None)
+        # Platforms must forget the unique_ids, or a reconnect gets no entities.
+        async_dispatcher_send(hass, SIGNAL_BROWSER_REMOVED, browser_id)
         await hub.async_save()
     return True

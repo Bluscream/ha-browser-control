@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 from homeassistant.components.device_automation import DeviceAutomationType
 from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.helpers import device_registry as dr
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -173,3 +174,10 @@ async def test_remove_device(
     await hass.async_block_till_done()
     assert await async_remove_config_entry_device(hass, entry, device)
     assert "browser_test" not in hub.browsers
+    dr.async_get(hass).async_remove_device(device.id)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.browser_test_path") is None
+    # Reconnecting after the removal recreates the device and its entities.
+    await connect_browser()
+    assert get_device(hass, "browser_test") is not None
+    assert hass.states.get("sensor.browser_test_path") is not None
