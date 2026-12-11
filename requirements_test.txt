@@ -2,6 +2,6 @@
 # 0.13.375 pins homeassistant==2026.10.4, the newest available.
 pytest-homeassistant-custom-component==0.13.375
 mypy==1.19.1
-ruff==0.14.10
+ruff==0.17.7
 # Required by HA's camera component (its manifest requirement).
 PyTurboJPEG==1.8.3
